@@ -14,7 +14,9 @@ const MASTER_TAB = "MasterData";
 const VISITORS_TAB = "Visitors";
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: process.env.EMAIL_HOST || "smtp.hostinger.com",
+  port: Number(process.env.EMAIL_PORT) || 465,
+  secure: String(process.env.EMAIL_SECURE) === "true",
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
@@ -528,8 +530,13 @@ app.post("/api/send-confirmation-email", async (req, res) => {
   try {
     const { uniqueId, email, firstName } = req.body;
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      throw new Error("Email credentials missing in .env");
+    if (
+      !process.env.EMAIL_USER ||
+      !process.env.EMAIL_PASS ||
+      !process.env.EMAIL_HOST ||
+      !process.env.EMAIL_PORT
+    ) {
+      throw new Error("Hostinger email SMTP credentials missing in .env");
     }
 
     if (!process.env.ADMIN_EMAIL) {
@@ -539,6 +546,8 @@ app.post("/api/send-confirmation-email", async (req, res) => {
     if (!email) {
       throw new Error("User email missing");
     }
+
+    await transporter.verify();
 
     await transporter.sendMail({
       from: `"PetCare Protection" <${process.env.EMAIL_USER}>`,
@@ -562,6 +571,8 @@ app.post("/api/send-confirmation-email", async (req, res) => {
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222;">
           <p>A new user request has been received.</p>
           <p><b>User ID:</b> ${uniqueId || "N/A"}</p>
+          <p><b>User Email:</b> ${email}</p>
+          <p><b>Name:</b> ${firstName || "N/A"}</p>
           <br />
           <p>PetCare Protection Team</p>
         </div>
