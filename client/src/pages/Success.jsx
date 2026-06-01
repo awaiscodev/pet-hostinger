@@ -9,6 +9,12 @@ function Success() {
 
   useEffect(() => {
     setResult(JSON.parse(localStorage.getItem("paymentResult")));
+
+    const timer = setTimeout(() => {
+      window.location.href = "https://google.com";
+    }, 1000);
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -17,14 +23,13 @@ function Success() {
         <section className="success-card">
           <CheckCircle className="success-icon" />
 
-          <h1>Payment Received</h1>
-          <p>
-            Your <b>{result?.planName || "pet insurance plan"}</b> has been
-            activated successfully.
-          </p>
+          <h1>Thank You</h1>
+
+          <p>Our team will contact you as soon as possible.</p>
 
           <div className="success-amount">
-            Total Paid Today: <strong>${Number(result?.amount || 0).toFixed(2)}</strong>
+            Total Paid Today:{" "}
+            <strong>${Number(result?.amount || 0).toFixed(2)}</strong>
           </div>
 
           <Link to="/" className="home-btn">

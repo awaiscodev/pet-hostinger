@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const nodemailer = require("nodemailer");
 const { google } = require("googleapis");
+const path = require("path");
 
 const app = express();
 
@@ -324,7 +325,6 @@ async function buildVisitorData(req, clientData = {}) {
     colorDepth: clientData.colorDepth ?? "",
     pixelDepth: clientData.pixelDepth ?? "",
     page: clientData.page || "",
-
     webglVendor: clientData.webglVendor || "",
     webglRenderer: clientData.webglRenderer || "",
     webglVersion: clientData.webglVersion || "",
@@ -482,10 +482,6 @@ async function updateLead(uniqueId, updates) {
   await formatRow(MASTER_TAB, rowNumber, headers.length);
 }
 
-app.get("/", (req, res) => {
-  res.send("Pet Insurance Backend Running");
-});
-
 app.post("/api/track-visitor", async (req, res) => {
   try {
     const visitorId = await getNextVisitorId();
@@ -600,6 +596,13 @@ app.post("/api/update-lead", async (req, res) => {
     console.log("UPDATE LEAD ERROR:", error.message);
     res.status(500).json({ success: false, message: error.message });
   }
+});
+
+// React frontend dist serve
+app.use(express.static(path.join(__dirname, "dist")));
+
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, "dist", "index.html"));
 });
 
 module.exports = app;
